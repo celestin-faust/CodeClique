@@ -34,6 +34,7 @@ export class ExecutionContext {
   private errorCallback?: (text: string) => void;
   private plotCallback?: (base64: string) => void;
   private stdinRequestCallback?: () => void;
+  private completionCallback?: (error?: string) => void;
 
   constructor(
     public readonly executionId: string,
@@ -63,6 +64,11 @@ export class ExecutionContext {
     return this;
   }
 
+  public onComplete(callback: (error?: string) => void): this {
+    this.completionCallback = callback;
+    return this;
+  }
+
   public provideInput(text: string): void {
     const normalised = text.endsWith('\n') ? text : text + '\n';
     this.pyodideServiceMethods.sendInput(this.executionId, normalised);
@@ -82,4 +88,6 @@ export class ExecutionContext {
   _handleStdinRequest() { this.stdinRequestCallback?.(); }
   /** @internal */
   _setRunning(value: boolean) { this._isRunning.set(value); }
+  /** @internal */
+  _complete(error?: string) { this.completionCallback?.(error); }
 }

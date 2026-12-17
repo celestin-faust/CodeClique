@@ -16,7 +16,7 @@ export interface NodeInfo {
   grade_level?: string;
   difficulty?: number;
   subject?: string;
-  content?: { content?: string; [key: string]: unknown } | null;
+  content?: { content?: string; test_script?: string; [key: string]: unknown } | null;
   children: NodeLinkInfo[];
   user_progress?: {
     done: boolean;
@@ -90,4 +90,33 @@ export interface QuizAttempt {
   score?: number;
   max_score?: number;
   [key: string]: unknown;
+}
+
+export interface ExerciseTestResult {
+  passed: boolean;
+  total: number;
+  test_cases?: {
+    case: number;
+    input: string;
+    expected: string;
+    actual: string;
+    passed: boolean;
+  }[];
+  failed_cases: {
+    case: number;
+    input: string;
+    expected: string;
+    actual: string;
+    passed?: boolean;
+  }[];
+}
+
+export interface ExerciseAttempt {
+  id: number;
+  date: string;
+  attempt: {
+    answer: string;
+    result?: ExerciseTestResult;
+    [key: string]: unknown;
+  };
 }

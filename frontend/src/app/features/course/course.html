@@ -40,7 +40,7 @@
             @if (d.type === 'QU') {
               <app-quiz [quizId]="d.id" mode="graded" (submitted)="onItemCompleted()"></app-quiz>
             } @else if (d.type === 'EX') {
-              <app-exercise [node]="d"></app-exercise>
+              <app-exercise [node]="d" (completed)="onItemCompleted()"></app-exercise>
             }
           </div>
         </main>

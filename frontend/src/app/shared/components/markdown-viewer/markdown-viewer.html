@@ -6,7 +6,8 @@
       <remark-katex [expr]="node.value" class="math-display" />
     }
     @else {
-      <app-code-block [initialCode]="node.value" [language]="node.lang" [pyodide]="this.pyodide()" />
+      <app-code-block [initialCode]="node.value" [language]="node.lang" [pyodide]="this.pyodide()"
+        (codeChanged)="emitCodeChanged(node.meta, $event)" />
     }
   </ng-template>
   <remark-katex *remarkTemplate="'math'; let node" [expr]="node.value" class="math-display" />

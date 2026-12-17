@@ -1,6 +1,8 @@
 from rest_framework.serializers import ModelSerializer, SerializerMethodField
+from django.conf import settings
 
 from apps.courses.models import Node, NodeLink, ClassGroupSyllabus
+from apps.courses.exercise_test_files import find_exercise_test_files
 from apps.users.models import User
 from apps.records.models import Progress
 import copy
@@ -92,6 +94,15 @@ class NodeDetailSerializer(ModelSerializer):
         }
 
         content = copy.deepcopy(response.get("content", {}))
+
+        if instance.type == Node.Type.EXERCISE and isinstance(content, dict):
+            exercise_files = find_exercise_test_files(
+                content.get("content", ""),
+                settings.COURSES_DATA_DIR,
+            )
+            content.pop("test_script", None)
+            if exercise_files is not None:
+                content["content"], content["test_script"] = exercise_files
 
         if not can_get_correction:
             if instance.type == Node.Type.QUIZ:

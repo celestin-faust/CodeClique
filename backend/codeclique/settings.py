@@ -16,6 +16,10 @@ import os
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+COURSES_DATA_DIR = Path(os.environ.get('COURSES_DATA_DIR', BASE_DIR / 'courses_data'))
+if not COURSES_DATA_DIR.exists() and (BASE_DIR.parent / 'courses').is_dir():
+    COURSES_DATA_DIR = BASE_DIR.parent / 'courses'
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
@@ -137,10 +141,14 @@ STATIC_URL = 'api/static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
+PROXY_PORT = os.environ.get("PROXY_PORT", "8080")
+
 # Sinon l'admin ne marche pas
 CSRF_TRUSTED_ORIGINS = [
     "http://localhost",
     "http://127.0.0.1",
+    f"http://localhost:{PROXY_PORT}",
+    f"http://127.0.0.1:{PROXY_PORT}",
     "https://codeclique.fr",
 ]
 

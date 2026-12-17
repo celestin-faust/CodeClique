@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, effect, inject, input, OnInit, output, ViewEncapsulation } from '@angular/core';
 
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -26,6 +26,11 @@ import { Outline } from '@shared/components/outline/outline';
 import { VideoBlock } from "@shared/components/video-block/video-block";
 import { QuizComponent } from '@features/course/components/quiz/quiz';
 
+export interface MarkdownCodeChange {
+  questionId: string | null;
+  code: string;
+}
+
 @Component({
   selector: 'app-markdown-viewer',
   imports: [
@@ -47,6 +52,12 @@ export class MarkdownViewer implements OnInit {
   pyodide = input<Pyodide>();
   markdown = input<string>('');
   packages = input<string[]>([]);
+  codeChanged = output<MarkdownCodeChange>();
+
+  emitCodeChanged(meta: string | null | undefined, code: string): void {
+    const questionId = /^q[1-9]\d*$/i.exec(meta?.trim() ?? '')?.[0]?.toUpperCase() ?? null;
+    this.codeChanged.emit({ questionId, code });
+  }
 
   ngOnInit() {
     // Should ideally be loaded by parent

@@ -153,19 +153,44 @@ class NodeViewSet(ModelViewSet):
                 if not isinstance(user_answer, str):
                     raise ValidationError("JSON invalide.")
 
+                verification_result = request.data.get("result")
+                if verification_result is not None:
+                    if not isinstance(verification_result, dict):
+                        raise ValidationError("Résultat de vérification invalide.")
+
+                    passed = verification_result.get("passed")
+                    total = verification_result.get("total")
+                    failed_cases = verification_result.get("failed_cases")
+                    if type(passed) is not bool or type(total) is not int or total < 1 \
+                            or not isinstance(failed_cases, list) or len(failed_cases) > total:
+                        raise ValidationError("Résultat de vérification invalide.")
+                    if passed != (len(failed_cases) == 0):
+                        raise ValidationError("Résultat de vérification incohérent.")
+
+                    for failed_case in failed_cases:
+                        if not isinstance(failed_case, dict) \
+                                or type(failed_case.get("case")) is not int \
+                                or any(not isinstance(failed_case.get(key), str)
+                                       for key in ("input", "expected", "actual")):
+                            raise ValidationError("Résultat de vérification invalide.")
+
                 serializer = NodeAnswersSerializer(node)
 
-
+                attempt_data = {
+                    "node": serializer.data,
+                    "answer": user_answer
+                }
+                if verification_result is not None:
+                    attempt_data["result"] = verification_result
                 Attempt.objects.create(
                     user=request.user, 
                     node=node, 
-                    attempt={
-                        "node": serializer.data, 
-                        "answer": user_answer
-                    }
+                    attempt=attempt_data
                 )
 
-                return Response({ "correct" : user_answer == correct_answer },
+                correct = verification_result["passed"] if verification_result is not None \
+                    else user_answer == correct_answer
+                return Response({ "correct": correct },
                                 status=HTTP_200_OK)
             else:
                 raise ValidationError("Le type de noeud est invalide.")

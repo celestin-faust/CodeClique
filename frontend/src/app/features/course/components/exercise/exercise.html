@@ -1,2 +1,91 @@
-<!-- TODO add verification des exercices -->
-<app-markdown-viewer [markdown]="node().content?.content || ''" [pyodide]="pyodide"></app-markdown-viewer>
+<app-markdown-viewer
+  [markdown]="node().content?.content || ''"
+  [pyodide]="pyodide"
+  (codeChanged)="onCodeChanged($event)" />
+
+@if (auth.currentUser()) {
+  <section class="exercise-verification" aria-labelledby="verification-title">
+    @if (!hasTestScript()) {
+      <p id="verification-title" class="verification-hint">
+        Aucun fichier de tests n’est associé à cet exercice. Ajoutez un fichier exN.tests.py à côté de
+        exN.md pour activer la vérification.
+      </p>
+    } @else if (!hasStudentCode()) {
+      <p id="verification-title" class="verification-hint">
+        Écrivez votre réponse dans un bloc Python identifié par question, par exemple
+        <code>python Q1</code>.
+      </p>
+    } @else {
+      <p id="verification-title" class="verification-hint">
+        Chaque bloc Python est associé aux tests portant le même identifiant de question.
+      </p>
+    }
+    <button
+      mat-flat-button
+      type="button"
+      (click)="verify()"
+      [disabled]="isChecking() || !pyodide.isReady() || !hasTestScript() || !hasStudentCode()">
+      <mat-icon>{{ isChecking() ? 'hourglass_empty' : 'fact_check' }}</mat-icon>
+      {{ isChecking() ? 'Vérification…' : 'Vérifier' }}
+    </button>
+
+    @if (pythonErrorType(); as errorType) {
+      <div class="verification-result verification-failure" role="alert">
+        <mat-icon aria-hidden="true">warning</mat-icon>
+        <span>
+          <strong>{{ errorType }}</strong> — {{ explainPythonError(errorType) }}
+          Aucun test n’a été exécuté.
+        </span>
+      </div>
+    }
+
+    @if (configurationError(); as error) {
+      <div class="verification-result verification-failure" role="alert">
+        <mat-icon aria-hidden="true">warning</mat-icon>
+        <span>{{ error }} Aucun résultat n’a été enregistré.</span>
+      </div>
+    }
+
+    @if (displayedResult(); as result) {
+      @if (result.passed && !submissionError()) {
+        <div class="verification-result verification-success" role="status">
+          <mat-icon aria-hidden="true">check_circle</mat-icon>
+          <span>Réussi — les {{ result.total }} tests sont réussis.</span>
+        </div>
+      } @else if (!result.passed) {
+        <div class="verification-result verification-failure" role="status">
+          <mat-icon aria-hidden="true">cancel</mat-icon>
+          <span>{{ result.failed_cases.length }} test(s) raté(s) sur {{ result.total }}.</span>
+        </div>
+        <ul class="failed-cases">
+          @for (testCase of result.test_cases ?? result.failed_cases; track testCase.case) {
+            <li [class.case-passed]="testCase.passed">
+              @if (testCase.passed) {
+                <strong>Test {{ testCase.case }} réussi</strong> — entrée {{ testCase.input }} :
+                valeur {{ testCase.actual }}.
+              } @else {
+                <strong>Test {{ testCase.case }}</strong> — entrée {{ testCase.input }} :
+                attendu {{ testCase.expected }}, obtenu {{ testCase.actual }}.
+              }
+            </li>
+          }
+        </ul>
+      }
+    }
+
+    @if (submissionError()) {
+      <p class="verification-error" role="alert">
+        @if (verificationResult()?.passed) {
+          Les tests sont réussis, mais le résultat n’a pas pu être enregistré.
+        } @else {
+          {{ submissionError() }}
+        }
+      </p>
+    }
+    @if (progressError()) {
+      <p class="verification-error" role="alert">{{ progressError() }}</p>
+    }
+  </section>
+} @else {
+  <p class="verification-hint">Connectez-vous pour vérifier et enregistrer le résultat de cet exercice.</p>
+}

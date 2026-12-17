@@ -126,6 +126,34 @@ exX.md et exX.py. Le fichier exX.json doit être rempli comme suit :
 ```
 Le fichier exX.md doit contenir le markdown de l'exercice.
 Le fichier exX.py doit contenir le programme python de correction de l'exercice.
+Pour activer le bouton « Vérifier », ajoutez également un fichier exX.tests.py à côté de ces fichiers.
+Ce fichier est chargé automatiquement à partir du contenu Markdown de l'exercice, sans réimporter la base.
+Sans ce fichier, le bouton reste désactivé et aucun résultat de test n'est affiché ni enregistré.
+
+Dans exX.md, ajoutez l'identifiant de la question après le langage dans la balise d'ouverture de
+chaque bloc, avec un `Q` majuscule (par exemple : `python Q1`). Le même identifiant doit être une
+clé de `QUESTION_TESTS` dans exX.tests.py. Un fichier de test peut regrouper autant de questions
+que nécessaire. Les réponses sont exécutées dans l'ordre des entrées de `QUESTION_TESTS`, dans un
+espace Python partagé.
+
+Pour une question de variables ou d'affichage, déclarez une fonction `check(variables, output)`
+propre à la question. Elle renvoie une liste de résultats sous la forme
+`{"name": "...", "passed": True, "expected": "...", "actual": "..."}`. Déclarez ensuite l'entrée :
+Pour inspecter aussi le code soumis (par exemple, vérifier que les variables sont réellement
+utilisées dans `print`), ajoutez `"check_source": True` à l'entrée et acceptez un troisième
+paramètre `source` dans la fonction `check`.
+
+```python
+QUESTION_TESTS = {
+    "Q1": {"kind": "variables", "check": check_Q1},
+    "Q2": {"kind": "output", "check": check_Q2},
+}
+```
+
+Pour une question de fonction, utilisez une entrée de type `function` avec `function_name`,
+`solution`, `get_cases`, `generate_cases` et, facultativement, `random_count`. Les cas fixes et
+générés sont comparés à la solution de référence. L'exemple complet se trouve dans
+`seconde/chap1 - Les variables/sec1 - Les variables/ex1.tests.py`.
 
 
 Pour créer un quiz, il suffit de créer un fichier quizX.json rempli comme 

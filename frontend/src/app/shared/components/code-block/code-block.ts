@@ -1,4 +1,4 @@
-import { Component, signal, input, inject, OnInit, effect, untracked } from '@angular/core';
+import { Component, signal, input, inject, OnInit, effect, untracked, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -23,6 +23,7 @@ export class CodeBlock implements OnInit {
 
   initialCode = input<string>('');
   language = input<string>('');
+  codeChanged = output<string>();
 
   code = signal<string>('');
   output = signal<string>('');
@@ -39,6 +40,9 @@ export class CodeBlock implements OnInit {
     effect(() => {
       const initCode = this.initialCode();
       untracked(() => this.code.set(initCode));
+    });
+    effect(() => {
+      if (this.language() === 'python') this.codeChanged.emit(this.code());
     });
   }
 

@@ -87,7 +87,8 @@ class Node(models.Model):
     # Pour EXERCISE ("EX") :
     # {
     #   "content": "Le contenu en markdown.",
-    #   "answer": "Le résultat attendu du programme."
+    #   "answer": "Le résultat attendu du programme.",
+    #   "test_script": "Contenu de exX.tests.py, ajouté dynamiquement à la réponse API."
     # } 
     #
     # Pour LESSON ("LE") :

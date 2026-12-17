@@ -1,7 +1,7 @@
 import { Injectable, inject, resource, ResourceRef } from '@angular/core';
 import { Api } from '../api/api';
 import { HttpResourceRef } from '@angular/common/http';
-import { NodeInfo, UserInfo, ClassGroupInfo, ClassGroupSyllabusInfo, CatalogValue, GroupSyllabi, QuizAttempt } from './node.types';
+import { NodeInfo, UserInfo, ClassGroupInfo, ClassGroupSyllabusInfo, CatalogValue, GroupSyllabi, QuizAttempt, ExerciseAttempt, ExerciseTestResult } from './node.types';
 import { firstValueFrom } from 'rxjs';
 
 export * from './node.types';
@@ -56,6 +56,23 @@ export class Node {
       if (!resolvedId) return undefined;
       return `/api/nodes/${resolvedId}/answer/`;
     });
+  }
+
+  getExerciseAttempts(id: string | number | (() => string | number | undefined)): HttpResourceRef<ExerciseAttempt[] | undefined> {
+    return this.api.get<ExerciseAttempt[]>(() => {
+      const resolvedId = typeof id === 'function' ? id() : id;
+      if (!resolvedId) return undefined;
+      return `/api/nodes/${resolvedId}/answer/`;
+    });
+  }
+
+  submitExerciseResult(
+    id: string | number,
+    answer: string,
+    result: ExerciseTestResult,
+    modified_at: string = ''
+  ): Promise<{ correct: boolean }> {
+    return this.api.post<{ correct: boolean }>(`/api/nodes/${id}/answer/`, { answer, result, modified_at });
   }
 
   submitAnswer(id: string | number, answer: boolean[][], modified_at: string): Promise<unknown> {

@@ -21,8 +21,8 @@ class Attempt(models.Model):
     #   [true, false, true, false]
     # ]
     # pour un exercice :
-    # "42"
-    # (c'est la sortie du programme python)
+    # "def solution(x): ..."
+    # (le code soumis par l'élève; result peut contenir le résultat des tests navigateur)
 
     def __str__(self):
         return f"Attempt : {self.user} {self.node} {self.date}"

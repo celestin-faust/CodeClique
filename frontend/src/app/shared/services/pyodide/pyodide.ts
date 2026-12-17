@@ -59,6 +59,7 @@ export class Pyodide {
     this.executionHandlers.forEach((context) => {
       context._handleError('Python environment reset.\n');
       context._setRunning(false);
+      context._complete('Python environment reset.');
     });
     this.executionHandlers.clear();
 
@@ -107,6 +108,37 @@ export class Pyodide {
     this.webWorker.postMessage(msg);
 
     return context;
+  }
+
+  public runAsync(code: string, timeoutMs = 15000): Promise<string> {
+    const context = this.run(code);
+
+    return new Promise((resolve, reject) => {
+      let output = '';
+      let timedOut = false;
+      let timeoutHandle: ReturnType<typeof setTimeout>;
+
+      const finish = (error?: string) => {
+        clearTimeout(timeoutHandle);
+        if (timedOut) {
+          reject(new Error('Python execution timed out.'));
+        } else if (error) {
+          reject(new Error(error));
+        } else {
+          resolve(output);
+        }
+      };
+
+      timeoutHandle = setTimeout(() => {
+        timedOut = true;
+        context.interrupt();
+        timeoutHandle = setTimeout(() => finish(), 1200);
+      }, timeoutMs);
+
+      context
+        .onOutput((text) => { output += text; })
+        .onComplete(finish);
+    });
   }
 
   private interruptExecution(executionId: string): void {
@@ -348,6 +380,7 @@ export class Pyodide {
           this.interruptTimeouts.delete(data.id);
         }
         this.executionHandlers.get(data.id)?._setRunning(false);
+        this.executionHandlers.get(data.id)?._complete();
         this.executionHandlers.delete(data.id);
         this.interruptRequests.delete(data.id);
         break;
@@ -362,6 +395,7 @@ export class Pyodide {
         const ctx = this.executionHandlers.get(data.id);
         ctx?._handleError(data.error);
         ctx?._setRunning(false);
+        ctx?._complete(data.error);
         this.executionHandlers.delete(data.id);
         this.interruptRequests.delete(data.id);
         break;
